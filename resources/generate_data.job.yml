@@ -1,0 +1,14 @@
+resources:
+  jobs:
+    harvest_lane_generate_raw_data:
+      name: "[harvest-lane] 01 generate raw source feeds"
+      description: "Simulates 2 years of POS, inventory, deliveries, promotions and master data (synthetic) into the raw volume."
+      tasks:
+        - task_key: generate_raw_data
+          notebook_task:
+            notebook_path: ../src/01_generate_raw_data.py
+            base_parameters:
+              catalog: ${var.catalog}
+              schema: ${var.schema}
+      queue:
+        enabled: true

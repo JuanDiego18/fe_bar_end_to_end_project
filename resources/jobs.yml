@@ -1,0 +1,34 @@
+resources:
+  jobs:
+    harvest_lane_daily:
+      name: "[harvest-lane] daily stockout prevention run"
+      description: "Daily end-to-end run: governance setup -> Lakeflow pipeline (bronze/silver/gold) -> ML scoring + GenAI recommendations -> Lakebase sync."
+      tasks:
+        - task_key: setup_governance
+          notebook_task:
+            notebook_path: ../src/00_setup_governance.py
+            base_parameters: {catalog: "${var.catalog}", schema: "${var.schema}"}
+        - task_key: lakeflow_pipeline
+          depends_on: [{task_key: setup_governance}]
+          pipeline_task:
+            pipeline_id: ${resources.pipelines.harvest_lane_pipeline.id}
+        - task_key: score_and_recommend
+          depends_on: [{task_key: lakeflow_pipeline}]
+          notebook_task:
+            notebook_path: ../src/04_score_and_recommend.py
+            base_parameters: {catalog: "${var.catalog}", schema: "${var.schema}"}
+        - task_key: refresh_lakebase_sync
+          depends_on: [{task_key: score_and_recommend}]
+          notebook_task:
+            notebook_path: ../src/05_refresh_lakebase_sync.py
+      queue: {enabled: true}
+
+    harvest_lane_train_model:
+      name: "[harvest-lane] weekly stockout model training"
+      description: "Retrains the 7-day stockout-risk model on gold_stockout_features and promotes it to @champion in Unity Catalog."
+      tasks:
+        - task_key: train_model
+          notebook_task:
+            notebook_path: ../src/03_train_stockout_model.py
+            base_parameters: {catalog: "${var.catalog}", schema: "${var.schema}"}
+      queue: {enabled: true}

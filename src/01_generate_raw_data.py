@@ -1,0 +1,136 @@
+# Databricks notebook source
+# MAGIC %md
+# MAGIC # 01 · Generate raw source feeds (synthetic)
+# MAGIC **Harvest Lane Markets** is a fictional regional grocery chain (40 stores, top 300 SKUs).
+# MAGIC This notebook simulates two years of store operations and lands them in the raw volume the
+# MAGIC way the chain's source systems would export them:
+# MAGIC
+# MAGIC | Feed | Source system (simulated) | Format | Landing path |
+# MAGIC |---|---|---|---|
+# MAGIC | POS sales | Store POS, daily extract | CSV per day | `raw/pos_sales/` |
+# MAGIC | Inventory snapshots | Store inventory system, end of day | JSON per day | `raw/inventory/` |
+# MAGIC | Deliveries | Supplier ASN / receiving | CSV per day | `raw/deliveries/` |
+# MAGIC | Promotions | Merchandising calendar (incl. planned) | CSV | `raw/promotions/` |
+# MAGIC | Stores, products, suppliers | Master data | CSV | `raw/master/` |
+# MAGIC
+# MAGIC Realistic data issues are injected on purpose (duplicates, missing snapshots, negative counts,
+# MAGIC in-transit deliveries) so the Lakeflow pipeline has real quality rules to enforce.
+# MAGIC `raw/_simulation_truth/` keeps the true (unobservable) demand, used **only** to validate the
+# MAGIC lost-sales estimate. All data is synthetic.
+
+# COMMAND ----------
+
+dbutils.widgets.text("catalog", "juandiego_dev")
+dbutils.widgets.text("schema", "harvest_lane")
+dbutils.widgets.text("start_date", "2024-12-01")
+dbutils.widgets.text("end_date", "2026-11-30")
+CATALOG, SCHEMA = dbutils.widgets.get("catalog"), dbutils.widgets.get("schema")
+START, END = dbutils.widgets.get("start_date"), dbutils.widgets.get("end_date")
+RAW = f"/Volumes/{CATALOG}/{SCHEMA}/raw"
+print(RAW, START, END)
+
+# COMMAND ----------
+
+import os, time, shutil
+import numpy as np, pandas as pd
+from harvest_lane.simulator import build_master, build_promotions, simulate
+
+t0 = time.time()
+stores, products, suppliers = build_master()
+promos = build_promotions(products, START, END)
+meta, demand, sales, lost, inv, shrink, promo_disc, dlv = simulate(stores, products, suppliers, promos, START, END)
+dates, st, pr = meta["dates"], meta["st"], meta["pr"]
+print(f"simulated {inv.shape[1]:,} store-SKU series x {inv.shape[0]} days in {time.time()-t0:.0f}s")
+
+# COMMAND ----------
+
+# clean landing zone so the generator is re-runnable
+for sub in ["master", "promotions", "pos_sales", "inventory", "deliveries", "_simulation_truth"]:
+    shutil.rmtree(f"{RAW}/{sub}", ignore_errors=True)
+    os.makedirs(f"{RAW}/{sub}", exist_ok=True)
+
+stores.drop(columns=["order_day_offset"]).to_csv(f"{RAW}/master/stores.csv", index=False)
+products.drop(columns=["base_velocity"]).to_csv(f"{RAW}/master/products.csv", index=False)
+suppliers.to_csv(f"{RAW}/master/suppliers.csv", index=False)
+promos.to_csv(f"{RAW}/promotions/promotions.csv", index=False)
+print(len(stores), "stores |", len(products), "products |", len(suppliers), "suppliers |", len(promos), "promotion rows")
+
+# COMMAND ----------
+
+rng = np.random.default_rng(2026)
+store_ids = stores["store_id"].values[st]
+skus = products["sku"].values[pr]
+price = products["unit_price"].values[pr]
+outage_store = stores["store_id"].iloc[7]
+outage_days = set(rng.choice(len(dates), 3, replace=False))  # inventory system outage at one store
+
+stats = {"pos_rows": 0, "pos_dupes": 0, "inv_rows": 0, "inv_negative": 0, "inv_missing": 0}
+for t, d in enumerate(dates):
+    ds = d.strftime("%Y-%m-%d")
+    # POS: only SKUs that sold appear in the extract (zero-sale days are absent rows)
+    m = sales[t] > 0
+    pos = pd.DataFrame({"business_date": ds, "store_id": store_ids[m], "sku": skus[m],
+                        "units_sold": sales[t][m],
+                        "net_sales": np.round(sales[t][m] * price[m] * (1 - promo_disc[t][m]), 2)})
+    if rng.random() < 0.15:  # occasional re-sent rows
+        dup = pos.sample(frac=0.01, random_state=t)
+        pos = pd.concat([pos, dup]); stats["pos_dupes"] += len(dup)
+    os.makedirs(f"{RAW}/pos_sales/{ds}", exist_ok=True)
+    pos.to_csv(f"{RAW}/pos_sales/{ds}/pos_{d:%Y%m%d}.csv", index=False)
+    stats["pos_rows"] += len(pos)
+
+    # inventory snapshot (end of day on-hand units)
+    oh = inv[t].astype(np.int64).copy()
+    keep = ~((store_ids == outage_store) & (t in outage_days))
+    bad = rng.random(len(oh)) < 0.0008
+    oh[bad] = -rng.integers(1, 20, bad.sum())
+    snap = pd.DataFrame({"snapshot_date": ds, "store_id": store_ids[keep], "sku": skus[keep], "on_hand_units": oh[keep]})
+    os.makedirs(f"{RAW}/inventory/{ds}", exist_ok=True)
+    snap.to_json(f"{RAW}/inventory/{ds}/inventory_{d:%Y%m%d}.json", orient="records", lines=True)
+    stats["inv_rows"] += len(snap); stats["inv_negative"] += int(bad[keep].sum()); stats["inv_missing"] += int((~keep).sum())
+print(stats, f"{time.time()-t0:.0f}s")
+
+# COMMAND ----------
+
+# deliveries: one file per order date; in-transit orders have no received date / qty yet
+dl = dlv.copy()
+dl["store_id"] = store_ids[dl["series"]]
+dl["sku"] = skus[dl["series"]]
+dl["supplier_id"] = products["supplier_id"].values[pr[dl["series"]]]
+dl["po_id"] = [f"PO{i:08d}" for i in range(1, len(dl) + 1)]
+end_ts = pd.Timestamp(END)
+in_transit = dl["delivered_date"] > end_ts
+dl.loc[in_transit, ["qty_received"]] = np.nan
+dl["delivered_date"] = dl["delivered_date"].where(~in_transit)
+for col in ["order_date", "expected_date", "delivered_date"]:
+    dl[col] = dl[col].dt.strftime("%Y-%m-%d")
+dl = dl[["po_id", "store_id", "sku", "supplier_id", "order_date", "expected_date", "delivered_date", "qty_ordered", "qty_received"]]
+for od, g in dl.groupby("order_date"):
+    os.makedirs(f"{RAW}/deliveries/{od}", exist_ok=True)
+    g.to_csv(f"{RAW}/deliveries/{od}/deliveries_{od.replace('-', '')}.csv", index=False)
+print(f"{len(dl):,} purchase orders | in transit at {END}: {int(in_transit.sum()):,} | {time.time()-t0:.0f}s")
+
+# COMMAND ----------
+
+# simulation truth (NOT a source system): true demand incl. demand lost to stockouts.
+truth = pd.DataFrame({"date": np.repeat(dates.strftime("%Y-%m-%d").values, len(st)),
+                      "store_id": np.tile(store_ids, len(dates)), "sku": np.tile(skus, len(dates)),
+                      "true_demand": demand.ravel(), "lost_units": lost.ravel(), "shrink_units": shrink.ravel()})
+truth.to_parquet(f"{RAW}/_simulation_truth/true_demand.parquet", index=False)
+
+so = inv == 0
+promo_mask = promo_disc[: len(dates)] > 0
+rev, lost_rev = float((sales * price).sum()), float((lost * price).sum())
+summary = {
+    "store_sku_series": int(inv.shape[1]), "days": int(inv.shape[0]),
+    "stockout_rate": round(float(so.mean()), 4),
+    "stockout_rate_promo_days": round(float(so[promo_mask].mean()), 4),
+    "stockout_rate_non_promo_days": round(float(so[~promo_mask].mean()), 4),
+    "revenue_usd": round(rev), "lost_sales_usd_true": round(lost_rev),
+    "lost_sales_share": round(lost_rev / (rev + lost_rev), 4),
+    "late_delivery_share": round(float((dlv.delivered_date > dlv.expected_date).mean()), 4),
+    "short_shipment_share": round(float((dlv.qty_received < dlv.qty_ordered).mean()), 4),
+    "runtime_s": round(time.time() - t0),
+}
+print(summary)
+dbutils.notebook.exit(str(summary))

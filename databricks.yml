@@ -1,0 +1,24 @@
+# Harvest Lane Markets - stockout prevention (FE Bar end-to-end build)
+bundle:
+  name: harvest_lane_osa
+
+include:
+  - resources/*.yml
+
+variables:
+  catalog:
+    default: juandiego_dev
+  schema:
+    default: harvest_lane
+  warehouse_id:
+    default: cbe9c30df63d530d
+  genie_space_id:
+    description: Genie space created by genie/build_space.py
+    default: 01f1eeaca9121200808cfb057c0b0868
+
+targets:
+  dev:
+    mode: development
+    default: true
+    workspace:
+      host: https://adb-7405607318188866.6.azuredatabricks.net

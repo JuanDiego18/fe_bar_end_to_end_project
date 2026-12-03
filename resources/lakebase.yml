@@ -1,0 +1,13 @@
+resources:
+  database_instances:
+    harvest_lane_ops:
+      name: harvest-lane-ops
+      capacity: CU_1
+      enable_pg_native_login: false
+
+  database_catalogs:
+    harvest_lane_ops_catalog:
+      name: harvest_lane_ops
+      database_instance_name: ${resources.database_instances.harvest_lane_ops.name}
+      database_name: harvest_lane
+      create_database_if_not_exists: true

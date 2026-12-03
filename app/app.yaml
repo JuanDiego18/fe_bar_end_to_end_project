@@ -1,0 +1,10 @@
+command: ["streamlit", "run", "app.py", "--server.headless", "true"]
+env:
+  - name: SERVING_ENDPOINT
+    valueFrom: serving-endpoint
+  - name: GENIE_SPACE_ID
+    valueFrom: genie-space
+  - name: LAKEBASE_SCHEMA
+    value: harvest_lane
+  - name: LAKEBASE_TABLE
+    value: replenishment_recommendations_synced

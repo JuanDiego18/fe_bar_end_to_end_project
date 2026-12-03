@@ -1,0 +1,157 @@
+{
+ "version": 2,
+ "instructions": {
+  "text_instructions": [
+   {
+    "id": "8a51468d1445430dbccd9d0c9a3687d0",
+    "content": [
+     "Business definitions for Harvest Lane Markets:\n- A stockout day is a store x SKU day whose end-of-day on-hand units are 0 (is_stockout = true).\n- On-shelf availability (OSA) = 1 - stockout_days / store_sku_days. Always show OSA as a percentage with one decimal.\n- Lost sales are ESTIMATED (est_lost_sales_usd): demand is not observed when the shelf is empty. Say 'estimated' when reporting them.\n- 'Today', 'this week' and 'last month' are relative to the latest date in the data (MAX(date) of gold_store_sku_daily, currently 2026-11-30), not the calendar.\n- For KPI questions by region/category/date use gold_osa_kpis_daily (pre-aggregated). Use gold_store_sku_daily only for store- or SKU-level detail.\n- Today's risks and recommended actions live in gold_replenishment_recommendations (one row per store x SKU at risk; ai_action is the AI-recommended action). gold_stockout_risk_scores has every store x SKU scored per score_date.\n- Join store and product names from dim_store and dim_product. Supplier reliability is in gold_supplier_performance_daily (trailing 90 days, per date).\n- Users only see the regions they are entitled to (row-level security), so totals may cover a subset of regions.\n- Manager decisions on recommendations (APPROVED / ADJUSTED / REJECTED, final order units) are written by the Replenishment app to Lakebase and readable as harvest_lane_ops.app.order_decisions. Join to gold_replenishment_recommendations on recommendation_id."
+    ]
+   }
+  ],
+  "example_question_sqls": [
+   {
+    "id": "0895febaa0f54ef2ace0b307d3852dc0",
+    "question": [
+     "Which 10 stores had the most estimated lost sales from stockouts last month?"
+    ],
+    "sql": [
+     "SELECT s.store_name, s.region, ROUND(SUM(d.est_lost_sales_usd)) AS est_lost_sales_usd, SUM(CAST(d.is_stockout AS INT)) AS stockout_days\n",
+     "FROM juandiego_dev.harvest_lane.gold_store_sku_daily d JOIN juandiego_dev.harvest_lane.dim_store s USING (store_id)\n",
+     "WHERE d.date >= trunc(add_months((SELECT MAX(date) FROM juandiego_dev.harvest_lane.gold_store_sku_daily), -1), 'MM')\n",
+     "  AND d.date < trunc((SELECT MAX(date) FROM juandiego_dev.harvest_lane.gold_store_sku_daily), 'MM')\n",
+     "GROUP BY ALL ORDER BY est_lost_sales_usd DESC LIMIT 10"
+    ]
+   },
+   {
+    "id": "195506edab7f4ade89776933f9320ef4",
+    "question": [
+     "How are managers acting on today's AI recommendations?"
+    ],
+    "sql": [
+     "SELECT r.ai_action, COUNT(r.recommendation_id) AS recommendations, COUNT(d.decision_id) AS decided,\n",
+     "  COUNT_IF(d.decision = 'APPROVED') AS approved, COUNT_IF(d.decision = 'ADJUSTED') AS adjusted, COUNT_IF(d.decision = 'REJECTED') AS rejected\n",
+     "FROM juandiego_dev.harvest_lane.gold_replenishment_recommendations r\n",
+     "LEFT JOIN harvest_lane_ops.app.order_decisions d ON d.recommendation_id = r.recommendation_id\n",
+     "GROUP BY r.ai_action ORDER BY recommendations DESC"
+    ]
+   },
+   {
+    "id": "41d4a76121e14fba8d2ec76b47de8548",
+    "question": [
+     "Which suppliers have the worst on-time rate in the last 90 days?"
+    ],
+    "sql": [
+     "SELECT v.supplier_name, ROUND(100 * p.on_time_rate_90d, 1) AS on_time_pct, ROUND(100 * p.fill_rate_90d, 1) AS fill_rate_pct, p.deliveries_90d\n",
+     "FROM juandiego_dev.harvest_lane.gold_supplier_performance_daily p JOIN juandiego_dev.harvest_lane.dim_supplier v USING (supplier_id)\n",
+     "WHERE p.date = (SELECT MAX(date) FROM juandiego_dev.harvest_lane.gold_supplier_performance_daily) ORDER BY on_time_pct"
+    ]
+   },
+   {
+    "id": "465dadc6c9ae4408a40791636e76d30e",
+    "question": [
+     "What was on-shelf availability by category in November 2026?"
+    ],
+    "sql": [
+     "SELECT category, ROUND(100 * (1 - SUM(stockout_days) / SUM(store_sku_days)), 1) AS osa_pct,\n",
+     "  ROUND(SUM(est_lost_sales_usd)) AS est_lost_sales_usd\n",
+     "FROM juandiego_dev.harvest_lane.gold_osa_kpis_daily WHERE date BETWEEN '2026-11-01' AND '2026-11-30'\n",
+     "GROUP BY category ORDER BY osa_pct"
+    ]
+   },
+   {
+    "id": "4ca26e965d14492aa376060dfcf62398",
+    "question": [
+     "What are today's highest-priority stockout risks and the recommended actions?"
+    ],
+    "sql": [
+     "SELECT store_name, product_name, ROUND(100 * stockout_risk) AS risk_pct, recommended_order_units, ai_action,\n",
+     "  ROUND(sales_at_risk_usd) AS sales_at_risk_usd, ai_rationale\n",
+     "FROM juandiego_dev.harvest_lane.gold_replenishment_recommendations ORDER BY priority_score DESC LIMIT 20"
+    ]
+   },
+   {
+    "id": "7263dc9f25c44babb14cefe693e7715a",
+    "question": [
+     "How much worse is availability during promotions?"
+    ],
+    "sql": [
+     "SELECT CASE WHEN is_promo THEN 'On promotion' ELSE 'Regular price' END AS price_state,\n",
+     "  ROUND(100 * AVG(CAST(is_stockout AS DOUBLE)), 1) AS stockout_rate_pct, ROUND(SUM(est_lost_sales_usd)) AS est_lost_sales_usd\n",
+     "FROM juandiego_dev.harvest_lane.gold_store_sku_daily GROUP BY ALL"
+    ]
+   }
+  ]
+ },
+ "data_sources": {
+  "tables": [
+   {
+    "identifier": "harvest_lane_ops.app.order_decisions"
+   },
+   {
+    "identifier": "juandiego_dev.harvest_lane.dim_product"
+   },
+   {
+    "identifier": "juandiego_dev.harvest_lane.dim_store"
+   },
+   {
+    "identifier": "juandiego_dev.harvest_lane.dim_supplier"
+   },
+   {
+    "identifier": "juandiego_dev.harvest_lane.gold_osa_kpis_daily"
+   },
+   {
+    "identifier": "juandiego_dev.harvest_lane.gold_replenishment_recommendations"
+   },
+   {
+    "identifier": "juandiego_dev.harvest_lane.gold_stockout_risk_scores"
+   },
+   {
+    "identifier": "juandiego_dev.harvest_lane.gold_store_sku_daily"
+   },
+   {
+    "identifier": "juandiego_dev.harvest_lane.gold_supplier_performance_daily"
+   }
+  ]
+ },
+ "config": {
+  "sample_questions": [
+   {
+    "id": "00000000000000000000000000000001",
+    "question": [
+     "Which 10 stores had the most estimated lost sales from stockouts last month?"
+    ]
+   },
+   {
+    "id": "00000000000000000000000000000002",
+    "question": [
+     "What was on-shelf availability by category in November 2026?"
+    ]
+   },
+   {
+    "id": "00000000000000000000000000000003",
+    "question": [
+     "How much worse is availability during promotions?"
+    ]
+   },
+   {
+    "id": "00000000000000000000000000000004",
+    "question": [
+     "What are today's highest-priority stockout risks and the recommended actions?"
+    ]
+   },
+   {
+    "id": "00000000000000000000000000000005",
+    "question": [
+     "Which suppliers have the worst on-time rate in the last 90 days?"
+    ]
+   },
+   {
+    "id": "00000000000000000000000000000006",
+    "question": [
+     "How are managers acting on today's AI recommendations?"
+    ]
+   }
+  ]
+ }
+}
