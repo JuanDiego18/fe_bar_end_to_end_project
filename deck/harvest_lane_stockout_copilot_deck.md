@@ -84,7 +84,7 @@ Same people, same time: **more of the right stockouts, fewer wasted checks.**
 
 | Value driver | Estimate |
 |---|---|
-| **Recovered sales** | **≈ $0.75M / year** ($3.65M × 34% caught × 60% prevented) |
+| **Recovered sales** | **≈ $0.75M / year** ($3.65M × 34.1% caught × 60% prevented) |
 | **Gross profit** | ≈ $0.24M / year (32.5% margin) |
 | **On-shelf availability** | 95.0% → ≈ 95.9% (18.5% fewer stockout days) |
 | **Store labor** | 38% fewer wasted alert checks |
