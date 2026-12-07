@@ -4,7 +4,7 @@ import json, subprocess, sys
 sys.path.insert(0, __import__("os").path.expanduser("~/.vibe/marketplace/plugins/fe-internal-tools/skills/genie-rooms/resources"))
 from genie_space_builder import GenieSpaceBuilder  # authoring helper (not committed); output JSON is committed
 
-FQ, WH, PROFILE = "juandiego_dev.harvest_lane", "cbe9c30df63d530d", "fe-bar"
+FQ, WH, PROFILE = "juandiego_dev.harvest_lane", "cc5380243622ecdf", "fe-bar-2"
 space = GenieSpaceBuilder(
     title="Harvest Lane · Stockouts & On-Shelf Availability",
     description="Ask about stockouts, on-shelf availability (OSA), estimated lost sales, promotions, supplier reliability "
@@ -26,8 +26,11 @@ space.set_instructions(
 for t in ["gold_osa_kpis_daily", "gold_store_sku_daily", "gold_replenishment_recommendations", "gold_stockout_risk_scores",
           "gold_supplier_performance_daily", "dim_store", "dim_product", "dim_supplier"]:
     space.add_table(f"{FQ}.{t}")
-space.add_table("harvest_lane_ops.app.order_decisions")
-space.add_example_sql(title="How are managers acting on today's AI recommendations?", sql=f"""
+# On a fresh deploy the app creates this Lakebase table on first use: run with HL_BOOTSTRAP=1 first, then --update without it.
+BOOTSTRAP = __import__("os").environ.get("HL_BOOTSTRAP") == "1"
+if not BOOTSTRAP:
+    space.add_table("harvest_lane_ops.app.order_decisions")
+if not BOOTSTRAP: space.add_example_sql(title="How are managers acting on today's AI recommendations?", sql=f"""
 SELECT r.ai_action, COUNT(r.recommendation_id) AS recommendations, COUNT(d.decision_id) AS decided,
   COUNT_IF(d.decision = 'APPROVED') AS approved, COUNT_IF(d.decision = 'ADJUSTED') AS adjusted, COUNT_IF(d.decision = 'REJECTED') AS rejected
 FROM {FQ}.gold_replenishment_recommendations r

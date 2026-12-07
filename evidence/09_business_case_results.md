@@ -13,6 +13,6 @@
 | Household | 96.6 | 133673.0 |
 | risk_tier | store_skus | sales_at_risk_next_7d_usd |
 |---|---|---|
-| High | 1040 | 45652.0 |
-| Low | 8607 | 115823.0 |
-| Medium | 2353 | 38064.0 |
+| High | 1037 | 46472.0 |
+| Low | 8640 | 115306.0 |
+| Medium | 2323 | 37760.0 |

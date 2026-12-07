@@ -1,7 +1,7 @@
 """Ask the Harvest Lane Genie space questions via the Conversation API and save answers + SQL + results as text evidence.
 Usage: python3 tools/ask_genie.py <space_id> <out.md> "question 1" "question 2" ..."""
 import json, subprocess, sys, time
-PROFILE = "fe-bar"
+PROFILE = "fe-bar-2"
 def api(method, path, body=None):
     cmd = ["databricks", "api", method, path, "-p", PROFILE] + (["--json", json.dumps(body)] if body is not None else [])
     return json.loads(subprocess.run(cmd, capture_output=True, text=True).stdout or "{}")

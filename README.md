@@ -24,19 +24,19 @@ The **Replenishment Copilot** tells each manager every morning which store × SK
 
 | KPI (buyer's language) | Today | With the Copilot | How it is measured |
 |---|---|---|---|
-| **Recovered sales** | n/a | **≈ $0.74M / year** (≈ $0.24M gross profit at 32.5% margin) | $3.65M annual loss × 34.0% of dollars-at-stake caught × 60% prevented |
+| **Recovered sales** | n/a | **≈ $0.75M / year** (≈ $0.24M gross profit at 32.5% margin) | $3.65M annual loss × 34.1% of dollars-at-stake caught × 60% prevented |
 | **On-shelf availability** | 95.0% | **≈ 95.9%** | 30.8% of upcoming stockouts caught × 60% prevented → 18.5% fewer stockout days |
 | **Alert precision** (manager time) | 56% (rule of thumb) | **73%** | Share of daily alerts that really stock out within 7 days |
-| **Wasted alert reviews** | 436 per 1,000 | **269 per 1,000** (−38%) | 1 − precision |
-| **Incremental vs. a rule-based alert list** | | **+$0.19M / year** | 34.0% vs 25.5% of dollars at stake caught, same team capacity |
+| **Wasted alert reviews** | 436 per 1,000 | **268 per 1,000** (−38%) | 1 − precision |
+| **Incremental vs. a rule-based alert list** | | **+$0.19M / year** | 34.1% vs 25.5% of dollars at stake caught, same team capacity |
 
 **Assumptions (mine, conservative):** the team reviews **1,000 alerts per day chain-wide** (≈ 25 per store) and **60%** of the stockouts it catches are actually prevented. The lost-sales base is itself conservative: the estimate recovers **86% of the true lost demand** in the simulation (`evidence/02_pipeline_checks_results.md`). The capture rates come from a held-out test period (Sep–Nov 2026) the model never saw. These figures cover 300 SKUs in 40 stores; the same method applies to the full assortment.
 
 ## 3. What the manager does with it (the demo)
 
-1. Opens **Today's risks**: 1,040 high-risk store-SKUs, $45.7K of sales at risk in the next 7 days, most of it driven by promotions starting this week.
-2. Clicks the top item, *Fresh Produce item 0171 at store #33*. Stockout risk 98%; Claude explains: *"With 98% stockout risk and only 1.7 days of supply on hand against 384.3 units expected demand over 7 days, the open 120-unit PO arriving in 4 days will arrive too late to cover the promotion surge starting in 1 day. The supplier's 80% on-time rate is below the 85% threshold, requiring expedited delivery…"*
-3. Runs a **what-if** against the live model: ordering the recommended 408 units only moves risk 98% → 94%, because the shelf empties before any new order arrives. That is why the AI says *expedite*, not just *order*.
+1. Opens **Today's risks**: 1,037 high-risk store-SKUs, $46.5K of sales at risk in the next 7 days, most of it driven by promotions starting this week.
+2. Clicks the top item, *Fresh Produce item 0171 at store #33*. Stockout risk 98%; Claude explains: *"With a 98% stockout risk and only 1.7 days of supply on hand, the 120-unit open PO is critical, but the supplier's 80% on-time rate falls below the 85% threshold and the 4-day lead time will not arrive before the promotion drives demand to 384.3 units over 7 days. Expediting this order is essential…"*
+3. Runs a **what-if** against the live model: ordering the recommended 408 units only moves risk 98% → 96%, because the shelf empties before any new order arrives. That is why the AI says *expedite*, not just *order*.
 4. Approves. The decision is written to **Lakebase** in milliseconds and is immediately queryable in Unity Catalog.
 5. The VP asks **Genie**: *"Which 10 stores had the most estimated lost sales last month?"* and *"How are managers acting on today's AI recommendations?"* and gets governed answers with the SQL shown.
 
@@ -63,7 +63,7 @@ Everything runs as **one daily Lakeflow Job**: `setup_governance → lakeflow_pi
 | **Raw data** | Simulator of 2 years of store operations with the real mechanics of grocery stockouts, plus realistic data defects (POS omits zero-sale rows, re-sent duplicates, inventory outages, negative counts, in-transit POs) | 12,000 store-SKUs × 730 days; 5.0% stockouts, 16.1% on promo days · `evidence/01_generate_raw_data_run.md` |
 | **Lakeflow** | Declarative pipeline (SQL): Auto Loader bronze, silver with expectations, gold dense daily fact, learned promo lift, lost-sales estimate, supplier reliability, open POs, model features | 12,795 duplicates removed, 6,963 negative counts dropped, 8.76M-row dense fact, lost-sales estimate = 86% of truth · `evidence/02_*` |
 | **Unity Catalog** | Entitlements-as-data (`access_region_map`), region **row filter** and **unit-cost mask** declared in the pipeline DDL, tags, comments, least-privilege grants for the app | Regional manager sees only North's 1,500 store-SKUs; cost masked · `evidence/03_*` |
-| **ML** | Gradient-boosted classifier with **business-logic monotonic constraints**, time-based split, MLflow tracking, UC registry `@champion`, Model Serving | AUC 0.840; at 1,000 alerts/day catches 34.0% of dollars at stake vs 25.5% for the rule of thumb · `evidence/04b_*` |
+| **ML** | Gradient-boosted classifier with **business-logic monotonic constraints**, time-based split, MLflow tracking, UC registry `@champion`, Model Serving | AUC 0.840; at 1,000 alerts/day catches 34.1% of dollars at stake vs 25.5% for the rule of thumb · `evidence/04b_*` |
 | **GenAI** | `ai_query` (Claude Haiku 4.5) grounded with replenishment decision rules, structured output, allowed-action guardrail | 300 recommendations, 0 missing, every action valid · `evidence/05_*`, `06_*` |
 | **Lakebase** | Postgres instance, UC database catalog, snapshot synced table, app-owned `order_decisions` table | 300 rows synced; manager decision written and read back through UC · `evidence/10_*` |
 | **Genie** | Space over the gold tables and the Lakebase decisions table, with business definitions and example SQL (`genie/space.json`) | Answers to 5 business questions with SQL · `evidence/07_*` |
@@ -76,7 +76,7 @@ Everything runs as **one daily Lakeflow Job**: `setup_governance → lakeflow_pi
 | **Predict "stockout in the next 7 days"** rather than forecast demand | It is the decision the manager makes, and it ranks work directly by urgency | A demand forecast would also size orders; I size orders with a transparent rule (expected demand over lead time + 7 days × 1.15 − on hand − on order, rounded to the case pack) |
 | **Time-based split** (train to Aug 2026, test Sep–Nov) | A random split leaks the future through rolling features and overstates accuracy | Slightly lower reported metrics, but honest ones |
 | **Evaluate at fixed alert capacity** (200/500/1,000 per day) | Managers have limited time; AUC alone does not say if the tool beats today's process | Needed an explicit capacity assumption (1,000/day) |
-| **Monotonic constraints (v2)** | v1 partly learned "an open order means trouble" (stores order when stock is low), so the what-if sometimes showed risk *rising* after ordering. Constraints force more stock on hand or on order to never raise risk, and a deeper upcoming promotion to never lower it | AUC 0.841 → 0.840 (negligible); what-if now lowers risk in 300/300 cases (v1: it failed to lower risk in 29% of cases) |
+| **Monotonic constraints (v2 in the first build; registered as v1 after the Dec 6 redeploy to a fresh registry)** | v1 partly learned "an open order means trouble" (stores order when stock is low), so the what-if sometimes showed risk *rising* after ordering. Constraints force more stock on hand or on order to never raise risk, and a deeper upcoming promotion to never lower it | AUC 0.841 → 0.840 (negligible); what-if now lowers risk in 300/300 cases (v1: it failed to lower risk in 29% of cases) |
 | **Lost sales are estimated, not observed** (recent in-stock non-promo rate × learned promo lift) | POS cannot see demand on an empty shelf; this is how retailers do it | Conservative: 86% of true lost demand in the simulation, so the business case understates value |
 | **Promo lift learned from data** (by category × discount) rather than hard-coded | Keeps the estimate honest and explainable to merchandising | Sparse for rare discount levels (falls back to 1.0) |
 | **GenAI explains; ML decides** | The score and order quantity are deterministic and auditable; the LLM only turns them into an action and plain-language rationale, grounded by explicit rules and validated against an allowed list (otherwise `REVIEW`) | The LLM cannot add facts the features don't have (e.g. exact PO ETA; it infers arrival from lead time) |
@@ -127,13 +127,23 @@ demo/                              demo script and objection handling for the ro
 ## 8. How to run it
 
 ```bash
-databricks bundle deploy -p <profile>                      # pipeline, jobs, Lakebase, serving, app
-databricks bundle run harvest_lane_generate_raw_data       # synthetic raw feeds
-databricks bundle run harvest_lane_daily --only setup_governance,lakeflow_pipeline
-databricks bundle run harvest_lane_train_model             # registers @champion
-databricks bundle run harvest_lane_daily                   # full daily run incl. AI + Lakebase sync
-python3 genie/build_space.py --create                      # Genie space
-databricks bundle run replenishment_app                    # start the app
+# Fresh workspace: deploy in stages, because each layer needs the previous layer's output.
+# 1. Data, pipeline and jobs (include only generate_data.job.yml, pipeline.yml, jobs.yml in databricks.yml)
+databricks bundle deploy -p <profile>
+databricks bundle run harvest_lane_daily --only setup_governance -p <profile>   # schema, volume, row filter, mask
+databricks bundle run harvest_lane_generate_raw_data -p <profile>               # synthetic raw feeds
+databricks bundle run harvest_lane_daily --only lakeflow_pipeline -p <profile>
+databricks bundle run harvest_lane_train_model -p <profile>                     # registers @champion; set var model_version
+databricks bundle run harvest_lane_daily --only score_and_recommend -p <profile>
+# 2. Add serving.yml, lakebase.yml, lakebase_sync.yml and deploy (the model and gold table now exist)
+databricks bundle deploy -p <profile>
+# 3. Genie space without the app's decisions table (it does not exist yet), then set var genie_space_id
+HL_BOOTSTRAP=1 python3 genie/build_space.py --create
+# 4. Include resources/*.yml, deploy and start the app; apply src/05_* (UC) and src/06_* (Postgres) grants for its service principal
+databricks bundle deploy -p <profile> && databricks bundle run replenishment_app -p <profile>
+# 5. Approve one decision in the app (creates app.order_decisions), then add it to Genie
+python3 genie/build_space.py --update <genie_space_id>
+databricks bundle run harvest_lane_daily -p <profile>                           # full daily run end to end
 ```
 
 ## 9. Limitations and next steps

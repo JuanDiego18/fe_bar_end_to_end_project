@@ -8,6 +8,11 @@ resources:
       photon: true
       channel: CURRENT
       continuous: false
+      # publish the event log to UC so data-quality and run metrics are queryable (evidence/02*)
+      event_log:
+        catalog: ${var.catalog}
+        schema: ${var.schema}
+        name: harvest_lane_pipeline_event_log
       configuration:
         catalog: ${var.catalog}
         schema: ${var.schema}

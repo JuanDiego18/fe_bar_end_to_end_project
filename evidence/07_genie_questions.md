@@ -3,7 +3,7 @@
 ## Q: Which 10 stores had the most estimated lost sales from stockouts last month?
 Status: COMPLETED
 
-Genie interpretation: You want to see the top 10 stores ranked by the total estimated lost sales due to stockouts during the last month in the data. The results also show the region for each store and the total number of stockout days for that period.
+Genie interpretation: You want to see the top 10 stores ranked by the total estimated lost sales due to stockouts during the last month, along with their regions and the total number of stockout days.
 
 ```sql
 SELECT `s`.`store_name`, `s`.`region`, ROUND(SUM(`d`.`est_lost_sales_usd`)) AS `est_lost_sales_usd`, SUM(CAST(`d`.`is_stockout` AS INT)) AS `stockout_days`
@@ -32,79 +32,86 @@ LIMIT 10
 | Harvest Lane #20 (South) | South | 7791.0 | 439 |
 | Harvest Lane #35 (West) | West | 7640.0 | 421 |
 
-Answer: Last month, the 10 stores with the highest **estimated lost sales from stockouts** were:
-- **Harvest Lane #12 (West)** — **$10,668** estimated lost sales, **409** stockout days
-- **Harvest Lane #21 (West)** — **$10,373** estimated lost sales, **409** stockout days
-- **Harvest Lane #33 (East)** — **$10,296** estimated lost sales, **436** stockout days
-- **Harvest Lane #16 (West)** — **$9,290** estimated lost sales, **408** stockout days
-- **Harvest Lane #2 (East)** — **$9,098** estimated lost sales, **382** stockout days
+Answer: Here are the **10 stores** with the highest **estimated** lost sales from stockouts last month; the highest was **Harvest Lane #12 (West)** at **$10,668**, and the lowest among this top 10 was **Harvest Lane #35 (West)** at **$7,640**.
 
-Across all 10 stores shown, estimated lost sales ranged from **$7,640** to **$10,668**, and **6 of the 10** stores were in the **West** region.
+- **Harvest Lane #12 (West)** — **West** — **$10,668** estimated lost sales, **409** stockout days
+- **Harvest Lane #21 (West)** — **West** — **$10,373** estimated lost sales, **409** stockout days
+- **Harvest Lane #33 (East)** — **East** — **$10,296** estimated lost sales, **436** stockout days
+- **Harvest Lane #16 (West)** — **West** — **$9,290** estimated lost sales, **408** stockout days
+- **Harvest Lane #2 (East)** — **East** — **$9,098** estimated lost sales, **382** stockout days
+
+Within this top 10, the **West region** appears most often with **7 of 10 stores**, and stockout days range from **382** to **464**.
 
 ## Q: How much worse is availability during promotions?
 Status: COMPLETED
 
-Genie interpretation: You want to see how stockout rates and estimated lost sales differ between products on promotion and those at regular price.
+Genie interpretation: You want to see how much worse stock availability is during promotions compared to regular pricing.
 
 ```sql
-SELECT CASE WHEN `is_promo` THEN 'On promotion' ELSE 'Regular price' END AS `price_state`, ROUND(100 * AVG(CAST(`is_stockout` AS DOUBLE)), 1) AS `stockout_rate_pct`, ROUND(SUM(`est_lost_sales_usd`)) AS `est_lost_sales_usd` FROM `juandiego_dev`.`harvest_lane`.`gold_store_sku_daily` GROUP BY ALL
+SELECT CASE WHEN `is_promo` THEN 'On promotion' ELSE 'Regular price' END AS `price_state`, ROUND(100 * AVG(CAST(`is_stockout` AS DOUBLE)), 1) AS `stockout_rate_pct`, SUM(`est_lost_sales_usd`) AS `est_lost_sales_usd` FROM `juandiego_dev`.`harvest_lane`.`gold_store_sku_daily` GROUP BY CASE WHEN `is_promo` THEN 'On promotion' ELSE 'Regular price' END
 ```
 
 | price_state | stockout_rate_pct | est_lost_sales_usd |
 |---|---|---|
-| Regular price | 4.2 | 5262732.0 |
-| On promotion | 16.1 | 2021123.0 |
+| Regular price | 4.2 | 5262732.325300328 |
+| On promotion | 16.1 | 2021122.551198283 |
 
-Answer: Availability is **11.9 percentage points worse** during promotions: the stockout rate is **16.1%** on promotion versus **4.2%** at regular price, which implies OSA of **83.9%** versus **95.8%**. Estimated lost sales in the results are **$2,021,123** for promoted items and **$5,262,732** for regular-price items; across these 2 groups, promotions are clearly associated with lower availability.
+Answer: Would you prefer to see availability measured as on-shelf availability percentage instead of stockout rate?
+
+Answer: Availability is **worse during promotions**: the stockout rate is **16.1%** on promotion versus **4.2%** at regular price, a gap of **11.9 percentage points**. Based on these two groups, promotions are associated with much lower on-shelf availability and **estimated** lost sales of about **$2.0M** versus **$5.3M** at regular price.
 
 ## Q: Which category had the lowest on-shelf availability in November 2026, and how much did it lose?
 Status: COMPLETED
 
-Genie interpretation: You want to know which product category had the lowest on-shelf availability percentage in November 2026 and the estimated lost sales in dollars for that category.
+Genie interpretation: You want to know which product category had the lowest on-shelf availability percentage in November 2026 and the estimated lost sales in dollars for that category during that month.
 
 ```sql
-WITH category_agg AS (
+WITH `category_kpis` AS (
   SELECT
     `category`,
     ROUND(100 * (1 - try_divide(SUM(`stockout_days`),SUM(`store_sku_days`))), 1) AS `osa_pct`,
-    SUM(`est_lost_sales_usd`) AS `est_lost_sales_usd`
+    ROUND(SUM(`est_lost_sales_usd`)) AS `est_lost_sales_usd`
   FROM `juandiego_dev`.`harvest_lane`.`gold_osa_kpis_daily`
   WHERE `date` BETWEEN DATE('2026-11-01') AND DATE('2026-11-30')
     AND `category` IS NOT NULL
   GROUP BY `category`
-), ranked AS (
+), `ranked` AS (
   SELECT
     `category`,
     `osa_pct`,
     `est_lost_sales_usd`,
     RANK() OVER (ORDER BY `osa_pct` ASC) AS `rnk`
-  FROM category_agg
+  FROM `category_kpis`
 )
 SELECT
   `category`,
   `osa_pct`,
   `est_lost_sales_usd`
-FROM ranked
-WHERE `rnk` = 1
+FROM `ranked`
+WHERE `rnk` <= 1
 ```
 
 | category | osa_pct | est_lost_sales_usd |
 |---|---|---|
-| Meat & Seafood | 88.2 | 62950.435730327874 |
+| Meat & Seafood | 88.2 | 62950.0 |
 
-Answer: In November 2026, **Meat & Seafood** had the lowest on-shelf availability at **88.2%** and **estimated** lost sales of **$62,950.44**. Based on the result shown, **Meat & Seafood** was the weakest-performing category for shelf availability in that month.
+Answer: In November 2026, **Meat & Seafood** had the lowest on-shelf availability at **88.2%** and **estimated** lost sales of **$62,950**. Based on the result shown, **Meat & Seafood** was the lowest-performing category for shelf availability that month.
 
 ## Q: Which suppliers have the worst on-time rate in the last 90 days?
 Status: COMPLETED
 
-Genie interpretation: You want to see a list of suppliers ranked by their on-time delivery rate over the last 90 days, showing those with the worst rates first.
+Genie interpretation: You're asking to see which suppliers have the worst on-time delivery rates over the last 90 days.
 
 ```sql
 SELECT `v`.`supplier_name`, ROUND(100 * `p`.`on_time_rate_90d`, 1) AS `on_time_pct`, ROUND(100 * `p`.`fill_rate_90d`, 1) AS `fill_rate_pct`, `p`.`deliveries_90d`
 FROM `juandiego_dev`.`harvest_lane`.`gold_supplier_performance_daily` AS `p`
 JOIN `juandiego_dev`.`harvest_lane`.`dim_supplier` AS `v`
   ON `p`.`supplier_id` = `v`.`supplier_id`
-WHERE `p`.`date` = (SELECT MAX(`date`) FROM `juandiego_dev`.`harvest_lane`.`gold_supplier_performance_daily`)
+WHERE `p`.`date` = (
+  SELECT MAX(`date`) FROM `juandiego_dev`.`harvest_lane`.`gold_supplier_performance_daily`
+)
+  AND `v`.`supplier_name` IS NOT NULL
+  AND `p`.`on_time_rate_90d` IS NOT NULL
 ORDER BY `on_time_pct` ASC
 ```
 
@@ -123,9 +130,8 @@ ORDER BY `on_time_pct` ASC
 | Supplier E Distribution | 95.8 | 97.6 | 24747 |
 | Supplier K Distribution | 96.6 | 97.9 | 18468 |
 
-Answer: The suppliers with the **worst on-time rates** in the latest 90-day snapshot are shown below. Across all **12 suppliers**, on-time performance ranges from **75.8%** to **96.6%**, with the weakest suppliers all below **81%**.
+Answer: The suppliers with the **worst on-time rates** in the latest 90-day view are shown below; across all **12 suppliers**, on-time performance ranges from **75.8%** to **96.6%**.
 
-Some of the lowest values are:
 - **Supplier C Distribution** — **75.8%** on-time, **98.5%** fill rate, **10,036** deliveries
 - **Supplier A Distribution** — **76.8%** on-time, **97.8%** fill rate, **17,414** deliveries
 - **Supplier H Distribution** — **79.6%** on-time, **99.3%** fill rate, **16,451** deliveries

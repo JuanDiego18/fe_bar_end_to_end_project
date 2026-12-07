@@ -1,6 +1,6 @@
-# Run evidence: d6216a35-aec3-451d-8747-734127314720
-- Job run: https://adb-7405607318188866.6.azuredatabricks.net/?o=7405607318188866#job/321688797384608/run/1009326701578187
-- Result: SUCCESS · started 1796259881830 (epoch ms) · duration 166 s
+# Run evidence: 1cd06e02-96df-4b73-af6d-b9faa0f94f50
+- Job run: https://adb-7405607238738283.3.azuredatabricks.net/?o=7405607238738283#job/643772475022447/run/791352381140558
+- Result: SUCCESS · started 1796618114707 (epoch ms) · duration 144 s
 - Exported from the actual job run (code and outputs as text).
 
 # 04 · Score today's stockout risk and generate replenishment recommendations
@@ -34,7 +34,7 @@ print(f"scoring {score_date} with {MODEL_NAME} v{mv.version}")
 ```
 Output:
 ```
-scoring 2026-11-30 with juandiego_dev.harvest_lane.stockout_risk_model v2
+scoring 2026-11-30 with juandiego_dev.harvest_lane.stockout_risk_model v1
 ```
 
 ## Cell 3
@@ -79,7 +79,7 @@ print(feat.risk_tier.value_counts().to_dict(), f"sales at risk (High): ${feat.lo
 ```
 Output:
 ```
-{'Low': 8607, 'Medium': 2353, 'High': 1040} sales at risk (High): $45,652
+{'Low': 8640, 'Medium': 2323, 'High': 1037} sales at risk (High): $46,472
 ```
 
 ## Cell 4

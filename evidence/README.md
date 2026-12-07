@@ -10,8 +10,8 @@ Everything here was produced by actually running the build on Databricks (job ru
 | 02 | `02_pipeline_checks.sql` / `_results.md` | Row counts bronze → silver → gold, data-quality expectation results, lost-sales estimate vs. simulated truth (86%), learned promo lift |
 | 02b | `02b_pipeline_latest_update.sql` / `_results.md` | Every flow of the latest pipeline update COMPLETED, with output row counts |
 | 03 | `03_row_filter_test.sql` / `_results.md` | Region row filter and unit-cost mask enforced (before / North-only / restored) |
-| 04a | `04a_train_model_v1_run.md` | Model v1: AUC 0.841, business evaluation vs. the rule of thumb |
-| 04b | `04b_train_model_v2_monotonic_run.md` | Model v2 with monotonic business constraints: AUC 0.840, registered `@champion` |
+| 04a | `04a_train_model_v1_run.md` | First model (v1, original workspace, before the Dec 6 redeploy): AUC 0.841, business evaluation vs. the rule of thumb; kept as the history behind the monotonic constraints |
+| 04b | `04b_train_model_v2_monotonic_run.md` | Model with monotonic business constraints: AUC 0.840, registered `@champion` (v2 originally; v1 in the redeployed workspace's fresh registry) |
 | 05 | `05_score_and_recommend_run.md` | Daily scoring of 12,000 store-SKUs, 300 AI recommendations via `ai_query` |
 | 05b | `05b_refresh_lakebase_sync_run.md` | Delta → Lakebase synced table refreshed |
 | 06 | `06_ai_recommendations_check.sql` / `_results.md` | AI output quality: actions valid, no missing rationales, sample rationales |

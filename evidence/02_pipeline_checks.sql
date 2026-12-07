@@ -7,9 +7,11 @@ SELECT 'gold_store_sku_daily', COUNT(*) FROM juandiego_dev.harvest_lane.gold_sto
 SELECT 'gold_stockout_features', COUNT(*) FROM juandiego_dev.harvest_lane.gold_stockout_features UNION ALL
 SELECT 'gold_osa_kpis_daily', COUNT(*) FROM juandiego_dev.harvest_lane.gold_osa_kpis_daily;
 SELECT origin.flow_name AS dataset, e.name AS expectation, SUM(e.passed_records) AS passed, SUM(e.failed_records) AS failed
-FROM juandiego_dev.harvest_lane.event_log_8e43b7df_d84e_443e_9b34_aeac92d3aa08
+FROM juandiego_dev.harvest_lane.harvest_lane_pipeline_event_log
 LATERAL VIEW explode(from_json(details:flow_progress:data_quality:expectations, 'array<struct<name:string,dataset:string,passed_records:bigint,failed_records:bigint>>')) x AS e
 WHERE event_type = 'flow_progress' AND details:flow_progress:data_quality:expectations IS NOT NULL
+  -- latest pipeline update only (the event log keeps every update)
+  AND origin.update_id = (SELECT origin.update_id FROM juandiego_dev.harvest_lane.harvest_lane_pipeline_event_log WHERE event_type = 'create_update' ORDER BY timestamp DESC LIMIT 1)
 GROUP BY 1, 2 HAVING SUM(e.failed_records) > 0 OR origin.flow_name IN ('silver_pos_sales','silver_inventory') ORDER BY 1, 2;
 SELECT ROUND(1 - AVG(CAST(is_stockout AS DOUBLE)), 4) AS osa_pct, ROUND(AVG(CASE WHEN is_promo THEN CAST(is_stockout AS DOUBLE) END), 4) AS stockout_rate_promo,
   ROUND(AVG(CASE WHEN NOT is_promo THEN CAST(is_stockout AS DOUBLE) END), 4) AS stockout_rate_non_promo,

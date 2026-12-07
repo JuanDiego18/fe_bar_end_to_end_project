@@ -8,12 +8,12 @@
 ## 0 · Setup (1 min): frame the customer, the problem, and what I'll show
 
 > "Harvest Lane runs 40 stores. On your top 300 SKUs, the shelf is empty on 1 in 20 store-SKU days, and on promotion days it's 1 in 6. That cost an estimated **$3.65M in lost sales** over the last 12 months, and more than a quarter of it happened on the days you were paying to drive traffic.
-> In the next 15 minutes I'll show you three things: how your replenishment managers would start their day with a ranked list of tomorrow's stockouts, how they act on it in one click, and how you, as VP, can ask the data anything in plain English. Then I'll land what it's worth: about **$0.74M a year in recovered sales** and **almost a point of on-shelf availability**."
+> In the next 15 minutes I'll show you three things: how your replenishment managers would start their day with a ranked list of tomorrow's stockouts, how they act on it in one click, and how you, as VP, can ask the data anything in plain English. Then I'll land what it's worth: about **$0.75M a year in recovered sales** and **almost a point of on-shelf availability**."
 
 ## 1 · TELL (30 s) → SHOW (3 min) → TELL (30 s): today's risks
 
 - **Tell:** "First, the morning list: every store-SKU likely to run out in the next 7 days, ranked by the sales at stake."
-- **Show:** App → *Today's risks*. Point at the KPI row: **1,040 high-risk store-SKUs, $45.7K of sales at risk in the next 7 days**, the share driven by an upcoming promotion. Filter Region = East, Category = Fresh Produce.
+- **Show:** App → *Today's risks*. Point at the KPI row: **1,037 high-risk store-SKUs, $46.5K of sales at risk in the next 7 days**, the share driven by an upcoming promotion. Filter Region = East, Category = Fresh Produce.
 - **Tell:** "Your managers stop guessing. Today they work from 'lowest days of supply', which is right 56% of the time. This list is right **73%** of the time with the same number of checks."
 
 ## 2 · TELL → SHOW → TELL (4 min): one risk, explained and acted on
@@ -21,8 +21,8 @@
 - **Tell:** "Let's take the top one and see why, what to do, and what happens if we act."
 - **Show:** click *Fresh Produce item 0171 · store #33*:
   - risk 98%, AI action **EXPEDITE_OPEN_PO**; read the rationale aloud (open PO won't cover promo demand starting tomorrow; supplier only 80% on time);
-  - **What-if** with the recommended 408 units → risk stays ~94%. "A normal order arrives after the shelf is empty: that's exactly why it says *expedite*, not *order*."
-  - pick a second one with action **ORDER_NOW** (e.g. *Fresh Produce item 0189 · store #39*): what-if drops risk from ~66% to ~21%;
+  - **What-if** with the recommended 408 units → risk stays ~96%. "A normal order arrives after the shelf is empty: that's exactly why it says *expedite*, not *order*."
+  - pick a second one with action **ORDER_NOW** (e.g. *Fresh Produce item 0189 · store #39*): what-if drops risk from ~70% to ~23%;
   - click **Approve**. "Saved. That decision is now in our operational database and visible to leadership."
 - **Tell:** "The model decides the risk and the quantity, the AI explains it in plain language, and your manager stays in control: nothing is ordered without a human."
 
@@ -38,7 +38,7 @@
 
 ## 4 · TELL (2 min): land the value (Deck slide 7)
 
-> "On 300 SKUs and 40 stores: about **$0.74M a year** in recovered sales, **$0.24M gross profit**, on-shelf availability from **95.0% to about 95.9%**, and **38% fewer wasted checks** for store teams. These are conservative: our lost-sales estimate captures only 86% of the real loss, and the model's results come from three months it never saw.
+> "On 300 SKUs and 40 stores: about **$0.75M a year** in recovered sales, **$0.24M gross profit**, on-shelf availability from **95.0% to about 95.9%**, and **38% fewer wasted checks** for store teams. These are conservative: our lost-sales estimate captures only 86% of the real loss, and the model's results come from three months it never saw.
 > My suggestion is a **30-day pilot in the North region** with one replenishment manager as product owner, measured against control stores."
 
 ## 5 · Under the hood (only if the architect asks, or 1 min at the end)
@@ -51,8 +51,8 @@ Lakeflow pipeline (Auto Loader → expectations → dense daily fact) → Unity 
 
 | They ask | Answer (executive altitude) |
 |---|---|
-| **"What does it cost?"** | "It runs on serverless: you pay for minutes of compute once a day plus a small always-on database and app. For a pilot that is a small fraction of the $0.74M at stake. I'd rather give you a measured number from the pilot than a guess; we'll track it weekly next to recovered sales." |
-| **"How sure are you about $0.74M?"** | "It's built from your own history, measured on three months the model never saw, and deliberately conservative: lost sales are underestimated by about 14%, and we assume only 60% of caught stockouts get prevented. The pilot with control stores turns the estimate into a measured result." |
+| **"What does it cost?"** | "It runs on serverless: you pay for minutes of compute once a day plus a small always-on database and app. For a pilot that is a small fraction of the $0.75M at stake. I'd rather give you a measured number from the pilot than a guess; we'll track it weekly next to recovered sales." |
+| **"How sure are you about $0.75M?"** | "It's built from your own history, measured on three months the model never saw, and deliberately conservative: lost sales are underestimated by about 14%, and we assume only 60% of caught stockouts get prevented. The pilot with control stores turns the estimate into a measured result." |
 | **"What's the risk of the AI ordering the wrong thing?"** | "The AI never orders. It explains. Quantities come from a transparent rule, managers approve every order, and if the AI says something outside the allowed actions it's routed to review." |
 | **"How long until we see value?"** | "The pilot can start on your existing data feeds; the first useful list is the first morning. 30 days to prove adoption, 60 to measure impact against control stores, 90 to scale." |
 | **"Will my managers actually use it?"** | "That's why it's a 10-minute morning list, not a dashboard: ranked by dollars, explained in plain language, one click to act. And we can measure adoption, because every decision is recorded." |

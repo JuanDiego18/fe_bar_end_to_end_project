@@ -1,6 +1,6 @@
-# Run evidence: f9ee9f86-9704-4f06-af96-93b2d344e215
-- Job run: https://adb-7405607318188866.6.azuredatabricks.net/?o=7405607318188866#job/321688797384608/run/1119599363221471
-- Result: SUCCESS · started 1796260047812 (epoch ms) · duration 57 s
+# Run evidence: eb046014-0a1d-4e44-838f-d5ab2a59479e
+- Job run: https://adb-7405607238738283.3.azuredatabricks.net/?o=7405607238738283#job/643772475022447/run/1024742251642471
+- Result: SUCCESS · started 1796618258723 (epoch ms) · duration 61 s
 - Exported from the actual job run (code and outputs as text).
 
 # 05 · Refresh the Lakebase synced table

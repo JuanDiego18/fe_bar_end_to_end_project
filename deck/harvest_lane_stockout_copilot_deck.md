@@ -7,7 +7,7 @@ subtitle: "Harvest Lane Markets · Replenishment Copilot on Databricks"
 
 **Harvest Lane Markets · Replenishment Copilot**
 
-- **≈ $0.74M a year in recovered sales** on our top 300 SKUs (≈ $0.24M gross profit)
+- **≈ $0.75M a year in recovered sales** on our top 300 SKUs (≈ $0.24M gross profit)
 - **On-shelf availability 95.0% → ≈ 95.9%**
 - **73% of alerts are real stockouts** (vs 56% today): 38% fewer wasted checks for store teams
 
@@ -61,7 +61,7 @@ Fresh is where availability is worst and customers notice first.
 4. **Act** in one click: Approve, Adjust or Reject. Every decision is recorded.
 5. **Ask** anything in plain English: "Which stores lost the most sales last month?"
 
-Today: 1,040 high-risk store-SKUs, $45.7K of sales at risk in the next 7 days.
+Today: 1,037 high-risk store-SKUs, $46.5K of sales at risk in the next 7 days.
 
 ---
 
@@ -73,7 +73,7 @@ Held-out test period (Sep–Nov 2026), alerts reviewed per day across the chain:
 |---|---|---|---|---|
 | 500 | **Copilot** | **83%** | **17.5%** | **20.3%** |
 | 500 | Today's rule | 57% | 12.0% | 12.4% |
-| 1,000 | **Copilot** | **73%** | **30.8%** | **34.0%** |
+| 1,000 | **Copilot** | **73%** | **30.8%** | **34.1%** |
 | 1,000 | Today's rule | 56% | 23.7% | 25.5% |
 
 Same people, same time: **more of the right stockouts, fewer wasted checks.**
@@ -84,7 +84,7 @@ Same people, same time: **more of the right stockouts, fewer wasted checks.**
 
 | Value driver | Estimate |
 |---|---|
-| **Recovered sales** | **≈ $0.74M / year** ($3.65M × 34% caught × 60% prevented) |
+| **Recovered sales** | **≈ $0.75M / year** ($3.65M × 34% caught × 60% prevented) |
 | **Gross profit** | ≈ $0.24M / year (32.5% margin) |
 | **On-shelf availability** | 95.0% → ≈ 95.9% (18.5% fewer stockout days) |
 | **Store labor** | 38% fewer wasted alert checks |

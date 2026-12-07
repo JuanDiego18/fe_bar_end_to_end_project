@@ -3,7 +3,7 @@ The FE Bar evaluator reads text only, so this turns each real run into committed
 Usage: python3 tools/export_run_evidence.py <task_run_id> <output.md>"""
 import base64, json, re, subprocess, sys, urllib.parse
 
-PROFILE = "fe-bar"
+PROFILE = "fe-bar-2"
 run_id, out_path = sys.argv[1], sys.argv[2]
 meta = json.loads(subprocess.run(["databricks", "jobs", "get-run", run_id, "-p", PROFILE, "-o", "json"],
                                  capture_output=True, text=True).stdout)

@@ -1,6 +1,6 @@
-# Run evidence: 1b7ac9fd-d7b7-4a6e-9d22-176a2d536fa8
-- Job run: https://adb-7405607318188866.6.azuredatabricks.net/?o=7405607318188866#job/753522837212395/run/597988876109134
-- Result: SUCCESS · started 1796256775775 (epoch ms) · duration 174 s
+# Run evidence: 02500a98-8882-4307-bfcb-3aa3904a029e
+- Job run: https://adb-7405607238738283.3.azuredatabricks.net/?o=7405607238738283#job/395505903520654/run/275417365147094
+- Result: SUCCESS · started 1796616472585 (epoch ms) · duration 152 s
 - Exported from the actual job run (code and outputs as text).
 
 # 03 · Train the 7-day stockout-risk model
@@ -59,7 +59,7 @@ print(f"train rows {len(train):,} (positive rate {train.label_stockout_next_7d.m
 ```
 Output:
 ```
-train rows 1,730,854 (positive rate 19.7%) | test rows 1,008,000 (positive rate 19.8%)
+train rows 1,730,789 (positive rate 19.7%) | test rows 1,008,000 (positive rate 19.8%)
 ```
 
 ## Cell 4
@@ -126,11 +126,11 @@ Output:
 ```
 test ROC AUC 0.840 | average precision 0.609 (positive rate 0.198)
  alerts_per_day                               ranking  precision  stockouts_caught_pct  dollars_at_stake_caught_pct
-            200                   Stockout-risk model      91.8%                  7.7%                         9.2%
-            200 Rule of thumb (lowest days of supply)      57.1%                  4.8%                         4.9%
-            500                   Stockout-risk model      83.1%                 17.5%                        20.3%
-            500 Rule of thumb (lowest days of supply)      57.2%                 12.0%                        12.4%
-           1000                   Stockout-risk model      73.1%                 30.8%                        34.0%
+            200                   Stockout-risk model      91.9%                  7.7%                         9.3%
+            200 Rule of thumb (lowest days of supply)      57.7%                  4.9%                         5.0%
+            500                   Stockout-risk model      83.1%                 17.5%                        20.5%
+            500 Rule of thumb (lowest days of supply)      57.3%                 12.1%                        12.4%
+           1000                   Stockout-risk model      73.2%                 30.8%                        34.1%
            1000 Rule of thumb (lowest days of supply)      56.4%                 23.7%                        25.5%
 ```
 
@@ -146,5 +146,5 @@ dbutils.notebook.exit(f"auc={auc:.4f};ap={ap:.4f};version={version}")
 ```
 Output:
 ```
-auc=0.8399;ap=0.6086;version=2
+auc=0.8400;ap=0.6092;version=1
 ```

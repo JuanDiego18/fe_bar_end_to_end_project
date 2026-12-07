@@ -2,7 +2,7 @@
 risk as-is vs risk after placing the recommended order. Writes evidence/08_whatif_serving_endpoint.md.
 Usage: python3 tools/whatif_check.py <recs.json exported from Lakebase>"""
 import json, statistics as st, subprocess, sys
-ENDPOINT, PROFILE = "dev_juandiego_vargasrosales_harvest-lane-stockout-risk", "fe-bar"
+ENDPOINT, PROFILE = "dev_juandiego_vargasrosales_harvest-lane-stockout-risk", "fe-bar-2"
 F = ["on_hand_units", "avg_units_7d", "avg_units_28d", "days_of_supply", "sales_trend_7v28", "stockout_days_28d",
      "is_stockout_today", "is_promo_today", "promo_discount_today", "promo_next_7d_discount", "days_to_next_promo",
      "open_po_units_due_7d", "coverage_ratio_7d", "supplier_on_time_rate_90d", "supplier_fill_rate_90d",

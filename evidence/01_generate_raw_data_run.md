@@ -1,6 +1,6 @@
-# Run evidence: e6de6fee-4665-473b-a545-14e8447ec444
-- Job run: https://adb-7405607318188866.6.azuredatabricks.net/?o=7405607318188866#job/753159572203804/run/243941489527860
-- Result: SUCCESS · started 1796253085063 (epoch ms) · duration 422 s
+# Run evidence: 5b6d07c2-cc61-427f-823f-14071d3e11f1
+- Job run: https://adb-7405607238738283.3.azuredatabricks.net/?o=7405607238738283#job/249566868479570/run/783044386655984
+- Result: SUCCESS · started 1796615954312 (epoch ms) · duration 299 s
 - Exported from the actual job run (code and outputs as text).
 
 # 01 · Generate raw source feeds (synthetic)
@@ -110,7 +110,7 @@ print(stats, f"{time.time()-t0:.0f}s")
 ```
 Output:
 ```
-{'pos_rows': 8056220, 'pos_dupes': 12795, 'inv_rows': 8759100, 'inv_negative': 6963, 'inv_missing': 900} 280s
+{'pos_rows': 8056220, 'pos_dupes': 12795, 'inv_rows': 8759100, 'inv_negative': 6963, 'inv_missing': 900} 198s
 ```
 
 ## Cell 6
@@ -135,7 +135,7 @@ print(f"{len(dl):,} purchase orders | in transit at {END}: {int(in_transit.sum()
 ```
 Output:
 ```
-2,197,387 purchase orders | in transit at 2026-11-30: 10,180 | 403s
+2,197,387 purchase orders | in transit at 2026-11-30: 10,180 | 285s
 ```
 
 ## Cell 7
@@ -165,5 +165,5 @@ dbutils.notebook.exit(str(summary))
 ```
 Output:
 ```
-{'store_sku_series': 12000, 'days': 730, 'stockout_rate': 0.0502, 'stockout_rate_promo_days': 0.1615, 'stockout_rate_non_promo_days': 0.0416, 'revenue_usd': 238870675, 'lost_sales_usd_true': 9562612, 'lost_sales_share': 0.0385, 'late_delivery_share': 0.1421, 'short_shipment_share': 0.0477, 'runtime_s': 406}
+{'store_sku_series': 12000, 'days': 730, 'stockout_rate': 0.0502, 'stockout_rate_promo_days': 0.1615, 'stockout_rate_non_promo_days': 0.0416, 'revenue_usd': 238870675, 'lost_sales_usd_true': 9562612, 'lost_sales_share': 0.0385, 'late_delivery_share': 0.1421, 'short_shipment_share': 0.0477, 'runtime_s': 289}
 ```

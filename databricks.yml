@@ -11,14 +11,17 @@ variables:
   schema:
     default: harvest_lane
   warehouse_id:
-    default: cbe9c30df63d530d
+    default: cc5380243622ecdf
+  model_version:
+    description: Unity Catalog version of stockout_risk_model served by the endpoint (the @champion version)
+    default: "1"
   genie_space_id:
     description: Genie space created by genie/build_space.py
-    default: 01f1eeaca9121200808cfb057c0b0868
+    default: 01f1f1f4f66818cfa998c1566197f245
 
 targets:
   dev:
     mode: development
     default: true
     workspace:
-      host: https://adb-7405607318188866.6.azuredatabricks.net
+      host: https://adb-7405607238738283.3.azuredatabricks.net

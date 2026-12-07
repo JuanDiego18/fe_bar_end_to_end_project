@@ -2,8 +2,8 @@
 Usage: python3 tools/sql.py "SELECT 1"   or   python3 tools/sql.py -f query.sql
 Used to capture readable run evidence for the evaluator."""
 import json, subprocess, sys, time
-PROFILE = "fe-bar"
-WAREHOUSE = "cbe9c30df63d530d"
+PROFILE = "fe-bar-2"
+WAREHOUSE = "cc5380243622ecdf"
 
 def _api(method, path, body=None):
     cmd = ["databricks", "api", method, path, "-p", PROFILE]

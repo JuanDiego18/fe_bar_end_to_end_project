@@ -1,6 +1,6 @@
-# Run evidence: 31c59d68-835b-481f-b74b-055316782fe6
-- Job run: https://adb-7405607318188866.6.azuredatabricks.net/?o=7405607318188866#job/321688797384608/run/1079470548505206
-- Result: SUCCESS · started 1796259677140 (epoch ms) · duration 32 s
+# Run evidence: 1fac531a-8074-4020-a75b-62ca7a79f05a
+- Job run: https://adb-7405607238738283.3.azuredatabricks.net/?o=7405607238738283#job/643772475022447/run/241626304478757
+- Result: SUCCESS · started 1796617919919 (epoch ms) · duration 32 s
 - Exported from the actual job run (code and outputs as text).
 
 # 00 · Unity Catalog setup and governance primitives
