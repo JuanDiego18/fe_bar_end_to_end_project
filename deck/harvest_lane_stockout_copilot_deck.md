@@ -71,8 +71,8 @@ Held-out test period (Sep–Nov 2026), alerts reviewed per day across the chain:
 
 | Alerts / day | | Alerts that are real | Upcoming stockouts caught | Sales at stake caught |
 |---|---|---|---|---|
-| 500 | **Copilot** | **83%** | **17.5%** | **20.3%** |
-| 500 | Today's rule | 57% | 12.0% | 12.4% |
+| 500 | **Copilot** | **83%** | **17.5%** | **20.5%** |
+| 500 | Today's rule | 57% | 12.1% | 12.4% |
 | 1,000 | **Copilot** | **73%** | **30.8%** | **34.1%** |
 | 1,000 | Today's rule | 56% | 23.7% | 25.5% |
 
