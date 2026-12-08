@@ -34,7 +34,7 @@ The **Replenishment Copilot** tells each manager every morning which store × SK
 
 ## 3. What the manager does with it (the demo)
 
-1. Opens **Today's risks**: 1,037 high-risk store-SKUs, $46.5K of sales at risk in the next 7 days, most of it driven by promotions starting this week.
+1. Opens **Today's risks**: the 300 store-SKUs with the most sales at stake (out of 1,037 high-risk across the chain); the High tier alone is 213 store-SKUs and $38.3K of sales at risk in the next 7 days, 84% of them driven by a promotion starting this week.
 2. Clicks the top item, *Fresh Produce item 0171 at store #33*. Stockout risk 98%; Claude explains: *"With a 98% stockout risk and only 1.7 days of supply on hand, the 120-unit open PO is critical, but the supplier's 80% on-time rate falls below the 85% threshold and the 4-day lead time will not arrive before the promotion drives demand to 384.3 units over 7 days. Expediting this order is essential…"*
 3. Runs a **what-if** against the live model: ordering the recommended 408 units only moves risk 98% → 96%, because the shelf empties before any new order arrives. That is why the AI says *expedite*, not just *order*.
 4. Approves. The decision is written to **Lakebase** in milliseconds and is immediately queryable in Unity Catalog.

@@ -13,7 +13,7 @@
 ## 1 · TELL (30 s) → SHOW (3 min) → TELL (30 s): today's risks
 
 - **Tell:** "First, the morning list: every store-SKU likely to run out in the next 7 days, ranked by the sales at stake."
-- **Show:** App → *Today's risks*. Point at the KPI row: **1,037 high-risk store-SKUs, $46.5K of sales at risk in the next 7 days**, the share driven by an upcoming promotion. Filter Region = East, Category = Fresh Produce.
+- **Show:** App → *Today's risks* (opens on the High tier). Point at the KPI row: **213 high-risk store-SKUs, $38.3K of sales at risk in the next 7 days, 84% driven by an upcoming promotion**. Bridge to the deck: "Across the chain 1,037 store-SKUs are high-risk; the Copilot puts the 300 with the most sales at stake in front of your managers, explained." Then filter Region = East, Category = Fresh Produce.
 - **Tell:** "Your managers stop guessing. Today they work from 'lowest days of supply', which is right 56% of the time. This list is right **73%** of the time with the same number of checks."
 
 ## 2 · TELL → SHOW → TELL (4 min): one risk, explained and acted on

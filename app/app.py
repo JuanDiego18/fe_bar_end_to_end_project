@@ -137,8 +137,12 @@ with tab_risk:
         "store_name": "Store", "product_name": "Product", "category": "Category", "stockout_risk": "Risk",
         "on_hand_units": "On hand", "days_of_supply": "Days of supply", "promo_next_7d_discount": "Promo ahead",
         "recommended_order_units": "Rec. order", "sales_at_risk_usd": "Sales at risk $", "ai_action": "AI action"})
+    # risk and promo discount are stored as fractions (0.98 = 98%); show them as percentages
+    show["Risk"] = show["Risk"] * 100
+    show["Promo ahead"] = show["Promo ahead"].fillna(0) * 100
     sel = st.dataframe(show, use_container_width=True, hide_index=True, on_select="rerun", selection_mode="single-row",
-                       column_config={"Risk": st.column_config.ProgressColumn(format="%.0f%%", min_value=0, max_value=1),
+                       column_config={"Risk": st.column_config.ProgressColumn(format="%.0f%%", min_value=0, max_value=100),
+                                      "Days of supply": st.column_config.NumberColumn(format="%.1f"),
                                       "Promo ahead": st.column_config.NumberColumn(format="%.0f%%"),
                                       "Sales at risk $": st.column_config.NumberColumn(format="$%.0f")})
     rows = sel.selection.rows if sel else []
