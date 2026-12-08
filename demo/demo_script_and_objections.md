@@ -51,7 +51,7 @@ Lakeflow pipeline (Auto Loader → expectations → dense daily fact) → Unity 
 
 | They ask | Answer (executive altitude) |
 |---|---|
-| **"What does it cost?"** | "It runs on serverless: you pay for minutes of compute once a day plus a small always-on database and app. For a pilot that is a small fraction of the $0.75M at stake. I'd rather give you a measured number from the pilot than a guess; we'll track it weekly next to recovered sales." |
+| **"What does it cost?"** | "It runs on serverless, so you pay for what runs. We measured it in the prototype: about $700 a month at list price for all 40 stores. Most of that is the always-on app and its database; the daily data and AI run is about two dollars. That's around 1% of the $0.75M we expect to recover. In the pilot we'll track it weekly next to recovered sales, and set a budget alert on it." *(Measured: `evidence/11_platform_cost_results.md`.)* |
 | **"How sure are you about $0.75M?"** | "It's built from your own history, measured on three months the model never saw, and deliberately conservative: lost sales are underestimated by about 14%, and we assume only 60% of caught stockouts get prevented. The pilot with control stores turns the estimate into a measured result." |
 | **"What's the risk of the AI ordering the wrong thing?"** | "The AI never orders. It explains. Quantities come from a transparent rule, managers approve every order, and if the AI says something outside the allowed actions it's routed to review." |
 | **"How long until we see value?"** | "The pilot can start on your existing data feeds; the first useful list is the first morning. 30 days to prove adoption, 60 to measure impact against control stores, 90 to scale." |

@@ -19,3 +19,4 @@ Everything here was produced by actually running the build on Databricks (job ru
 | 08 | `08_whatif_serving_endpoint.md` | Live Model Serving calls: online = batch score in 300/300; ordering lowers risk in 300/300 |
 | 09 | `09_business_case.sql` / `_results.md` | 12-month net sales, estimated lost sales, promo share of losses, OSA by category, today's risk tiers |
 | 10 | `10_app_writeback.md` | A manager's approval in the Databricks App written to Lakebase and read back through Unity Catalog |
+| 11 | `11_platform_cost.sql` / `_results.md` | Measured platform cost from the billing system tables: ≈ $700/month at list price (≈ 1% of the value), by component |
